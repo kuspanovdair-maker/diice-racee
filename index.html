@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Гонка до сотни</title>
+<style>
+:root{--bg:#f4efe3;--card:#fffaf0;--text:#2a2824;--muted:#7b766a;--acc:#e8662a;--ok:#2f9e5a;--line:#e2d9c4;--c1:#fff3d6;--c2:#f6e2b3;--lad:#cfeccf;--snk:#f6c9c4;--bon:#ffe58a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171a24;--card:#222736;--text:#eee9dc;--muted:#9a9db0;--acc:#ff8a4d;--ok:#5fd08a;--line:#363d52;--c1:#2c3348;--c2:#262c3f;--lad:#244a38;--snk:#5a2e33;--bon:#5a4a1c}}
+:root[data-theme="dark"]{--bg:#171a24;--card:#222736;--text:#eee9dc;--muted:#9a9db0;--acc:#ff8a4d;--ok:#5fd08a;--line:#363d52;--c1:#2c3348;--c2:#262c3f;--lad:#244a38;--snk:#5a2e33;--bon:#5a4a1c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:620px;margin:0 auto;padding:14px;text-align:center}
+h1{margin:6px 0;font-size:30px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:800;background:var(--acc);color:#fff;margin:8px 0;cursor:pointer;touch-action:manipulation}
+.btn.sec{background:transparent;color:var(--text);border:1px solid var(--line);font-size:14px;font-weight:600;padding:10px}
+.btn:disabled{opacity:.45}
+input{width:100%;padding:13px;font-size:18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);text-align:center;margin:6px 0}
+#code-in{text-transform:uppercase;letter-spacing:6px;font-weight:800}
+.skins{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sk{border:2px solid var(--line);border-radius:12px;padding:8px 2px;background:var(--bg);color:var(--text);font-size:11px;cursor:pointer}
+.sk b{display:block;font-size:30px;font-weight:400}
+.sk.on{border-color:var(--acc);background:var(--c1)}
+.big{font-size:44px;letter-spacing:10px;font-weight:900;color:var(--acc);margin:4px 0}
+.pl{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg);margin:6px 0;text-align:left;border-left:6px solid var(--line)}
+.pl .e{font-size:28px}.pl .n{flex:1;font-weight:700}.pl small{color:var(--muted)}
+.pl.turn{outline:2px solid var(--acc)}
+.hide{display:none!important}
+#board{--b:min(94vw,56vh,580px);position:relative;width:var(--b);height:var(--b);margin:8px auto;border:3px solid var(--line);border-radius:10px;overflow:hidden}
+#grid{display:grid;grid-template:repeat(10,1fr)/repeat(10,1fr);width:100%;height:100%}
+.cell{position:relative;background:var(--c1);font-size:calc(var(--b)/46);border:1px solid #0001;overflow:hidden}
+.cell.alt{background:var(--c2)}.cell.lad{background:var(--lad)}.cell.snk{background:var(--snk)}.cell.bon{background:var(--bon)}
+.cell i{position:absolute;left:2px;top:1px;font-style:normal;opacity:.7}
+.cell .ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--b)/22)}
+.cell em{position:absolute;right:2px;bottom:0;font-style:normal;font-weight:800}
+.tk{position:absolute;width:5%;height:5%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--b)/26);line-height:1;border-radius:50%;border:2px solid;background:#fffd;transition:left .2s,top .2s;z-index:3}
+.tk.cur{animation:bob .8s infinite}
+@keyframes bob{50%{transform:translateY(-22%)}}
+#gp{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+#gp .pl{padding:4px 8px;margin:3px 0;font-size:13px;gap:6px;min-width:0}
+#gp .pl .e{font-size:20px}
+#dock{display:flex;align-items:center;gap:12px;justify-content:center;margin:6px 0}
+#dice{width:76px;height:76px;border-radius:16px;background:#fff;color:#222;font-size:60px;line-height:76px;box-shadow:0 4px 0 #0003;flex:none}
+#dice.roll{animation:shake .9s}
+@keyframes shake{0%{transform:rotate(0) scale(1)}20%{transform:rotate(90deg) scale(1.2) translateY(-10px)}45%{transform:rotate(200deg) scale(.95)}70%{transform:rotate(290deg) scale(1.15) translateY(-8px)}100%{transform:rotate(360deg) scale(1)}}
+#dock .btn{margin:0}
+#toast{min-height:24px;font-weight:800;color:var(--acc)}
+#err{color:#e0412f;font-weight:700;font-size:15px;min-height:22px;margin:6px 0}
+#res{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+#res .card{width:100%;max-width:420px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <section id="home">
+  <h1>🎲 Гонка до сотни</h1>
+  <p class="sub">Онлайн-бродилка на 2–10 игроков. Кто первым дойдёт до клетки 100?</p>
+  <div class="card">
+   <input id="name" maxlength="12" placeholder="Твоё имя">
+   <div class="sub">🪙 <b id="coins">0</b> · выбери скин</div>
+   <div class="skins" id="skins"></div>
+  </div>
+  <div id="err"></div>
+  <button class="btn" id="create">➕ Создать лобби</button>
+  <div class="card">
+   <input id="code-in" maxlength="4" placeholder="КОД">
+   <button class="btn" id="join" style="background:var(--ok)">🚪 Войти по коду</button>
+  </div>
+    <div class="sub">Призы: 🥇 100 · 🥈 75 · 🥉 50 · 4-е место 25 · 5–10 места по 10 монет</div>
+ </section>
+
+ <section id="lobby" class="hide">
+  <h1>Лобби</h1>
+  <p class="sub">Друзья вводят этот код:</p>
+  <div class="big" id="lcode"></div>
+  <div id="lplayers"></div>
+  <div class="sub" id="lhint"></div>
+  <button class="btn" id="start">▶ Начать игру</button>
+  <button class="btn sec" id="lleave">Выйти</button>
+ </section>
+
+ <section id="game" class="hide">
+  <div id="gp"></div>
+  <div id="board"><div id="grid"></div></div>
+  <div id="dock"><div id="dice">🎲</div><button class="btn" id="roll">🎲 Бросить</button></div>
+  <div id="toast"></div>
+  <div class="sub" id="warn"></div>
+ </section>
+</div>
+<div id="res" class="hide"><div class="card" id="resc"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+var KEY='board_race_v1',$=function(i){return document.getElementById(i)};
+var SK=[['🦊',0],['🐸',0],['🐱',0],['🐼',0],['🤡',120],['🤖',100],['🥷',150],['🧙',200],['👻',250],['🦄',350],['🐲',400],['👑',600]];
+var COL=['#e74c3c','#3498db','#2ecc71','#f1c40f','#9b59b6','#e67e22','#1abc9c','#fd79a8','#95a5a6','#a0522d'],REW=[100,75,50,25,10,10,10,10,10,10];
+var LAD={4:14,9:31,20:38,28:84,40:59,51:67,63:81,71:91},SNK={17:7,54:34,62:19,64:60,87:24,93:73,95:75,98:79},BON={12:1,25:1,36:1,48:1,57:1,76:1,89:1};
+var P=loadP();
+function loadP(){try{var o=JSON.parse(localStorage.getItem(KEY));if(o&&o.own)return o;}catch(e){}return {name:'',coins:0,own:{'🦊':1,'🐸':1},skin:'🦊'};}
+function saveP(){try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}}
+function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function show(id){['home','lobby','game'].forEach(function(s){$(s).classList.toggle('hide',s!==id)});}
+function face(n){return String.fromCharCode(9855+n)}
+
+/* ---------- профиль и скины ---------- */
+function renderHome(){
+  $('coins').textContent=P.coins;$('name').value=P.name;
+  var box=$('skins');box.innerHTML='';
+  SK.forEach(function(s){
+    var b=h('button','sk'+(P.skin===s[0]?' on':''));b.appendChild(h('b','',s[0]));
+    b.appendChild(document.createTextNode(P.own[s[0]]?(P.skin===s[0]?'Выбран':'Выбрать'):'🪙 '+s[1]));
+    b.onclick=function(){
+      if(!P.own[s[0]]){if(P.coins<s[1]){$('err').textContent='Не хватает монет на скин.';return;}P.coins-=s[1];P.own[s[0]]=1;}
+      P.skin=s[0];saveP();renderHome();
+    };box.appendChild(b);
+  });
+}
+$('name').addEventListener('input',function(){P.name=this.value.slice(0,12);saveP();});
+
+/* ---------- сеть ---------- */
+var peer=null,conns=[],hostConn=null,me=null,host=false,st=null,code='',hostPeer=null,lastSt=0,busy=false,shown=[],lastSeq=-1,paid='',joinIv=null,hostIv=null,seqN=0;
+window.onerror=function(m){var e=document.getElementById('err');if(e)e.textContent='Ошибка: '+m;};
+window.addEventListener('load',function(){if(!window.Peer){var s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s);}});
+var openT=null;
+function err(t){$('err').textContent=t||''}
+function name(){return (P.name||'Игрок').trim().slice(0,12)||'Игрок'}
+function ready(){
+  if(!window.Peer){err('Не загрузилась библиотека PeerJS. Проверь интернет.');return false;}
+  err('');st=null;hostPeer=null;lastSeq=-1;paid='';busy=false;conns=[];hostConn=null;return true;
+}
+function bcast(){if(!st)return;conns.forEach(function(c){if(c.open){try{c.send({t:'state',d:st})}catch(e){}}})}
+function tx(t,d){
+  if(host){if(t==='cmd')onCmd({peer:me,data:d});}
+  else if(hostConn&&hostConn.open){try{hostConn.send({t:t,d:d})}catch(e){}}
+}
+function startHost(n){
+  var A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',c='';for(var i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];
+  code=c;peer=new Peer('brace-'+c.toLowerCase());
+  err('Создаю лобби…');clearTimeout(openT);
+  openT=setTimeout(function(){if(!host)err('Нет связи с сервером PeerJS. Проверь интернет, VPN или блокировщик рекламы.');},10000);
+  peer.on('open',function(id){
+    clearTimeout(openT);err('');me=id;host=true;
+    st={code:c,phase:'lobby',players:[{id:me,name:name(),skin:P.skin,pos:0,place:0,gone:0}],turn:0,seq:0,ev:null,lock:0,gid:0};
+    hostIv=setInterval(bcast,2500);push();
+  });
+  peer.on('connection',function(conn){
+    conns.push(conn);
+    conn.on('data',function(m){
+      if(!m)return;
+      if(m.t==='join')onJoin({peer:conn.peer,data:m.d});
+      else if(m.t==='cmd')onCmd({peer:conn.peer,data:m.d});
+    });
+    conn.on('close',function(){conns=conns.filter(function(x){return x!==conn});if(st&&removeP(conn.peer))push();});
+  });
+  peer.on('error',function(e){
+    if(e.type==='unavailable-id'&&n<5){try{peer.destroy()}catch(x){}startHost(n+1);}
+    else err('Ошибка сети: '+e.type);
+  });
+}
+$('create').onclick=function(){try{if(ready())startHost(0);}catch(e){err('Ошибка: '+e.message);}};
+$('join').onclick=function(){
+  var c=$('code-in').value.trim().toUpperCase();if(c.length!==4){err('Введи 4 символа кода.');return;}
+  if(!ready())return;
+  code=c;host=false;peer=new Peer();err('Подключаюсь…');
+  clearTimeout(openT);openT=setTimeout(function(){if(!st)err('Нет связи с сервером PeerJS или хостом. Проверь интернет и код.');},12000);
+  peer.on('open',function(id){
+    me=id;hostConn=peer.connect('brace-'+c.toLowerCase(),{reliable:true});
+    hostConn.on('open',function(){
+      var tries=0;clearInterval(joinIv);tx('join',{name:name(),skin:P.skin});
+      joinIv=setInterval(function(){
+        if(st&&st.players.some(function(p){return p.id===me})){clearInterval(joinIv);return;}
+        if(++tries>5){leaveRoom();err('Лобби полное или игра уже идёт.');return;}
+        tx('join',{name:name(),skin:P.skin});
+      },1500);
+    });
+    hostConn.on('data',function(m){if(m&&m.t==='state')onState({peer:'host',data:m.d});});
+    hostConn.on('close',function(){if(peer){leaveRoom();err('Хост отключился.');}});
+  });
+  peer.on('error',function(e){leaveRoom();err(e.type==='peer-unavailable'?'Лобби с таким кодом не найдено.':'Ошибка сети: '+e.type);});
+};
+function leaveRoom(){
+  if(!host&&hostConn&&hostConn.open){try{hostConn.send({t:'cmd',d:{c:'leave'}})}catch(e){}}
+  clearInterval(joinIv);clearInterval(hostIv);
+  var p=peer;peer=null;hostConn=null;conns=[];st=null;host=false;
+  if(p){try{p.destroy()}catch(e){}}
+  $('res').classList.add('hide');show('home');renderHome();
+}
+$('lleave').onclick=leaveRoom;
+
+/* ---------- логика хоста ---------- */
+function push(){if(!busy)sync();render();if(host)bcast();}
+function idx(id){for(var i=0;i<st.players.length;i++)if(st.players[i].id===id)return i;return -1}
+function onJoin(m){
+  if(!host||!st)return;
+  var i=idx(m.peer);
+  if(i<0){
+    if(st.phase!=='lobby'||st.players.length>=10)return;
+    var d=m.data||{},sk=SK.filter(function(s){return s[0]===d.skin})[0]?d.skin:'🦊';
+    st.players.push({id:m.peer,name:String(d.name||'Игрок').slice(0,12),skin:sk,pos:0,place:0,gone:0});
+  }
+  push();
+}
+function removeP(id){
+  var i=idx(id);if(i<0||id===me)return false;
+  if(st.phase==='lobby'){st.players.splice(i,1);return true;}
+  if(st.phase==='play'&&!st.players[i].gone){st.players[i].gone=1;if(st.turn===i)advance();checkEnd();return true;}
+  return false;
+}
+function onCmd(m){
+  if(!host||!st)return;var d=m.data||{},i=idx(m.peer);
+  if(d.c==='leave'){if(removeP(m.peer))push();return;}
+  if(d.c==='start'&&m.peer===me&&st.phase==='lobby'&&st.players.length>=2){
+    st.phase='play';st.turn=0;st.ev=null;st.lock=0;st.gid=Date.now();
+    st.players.forEach(function(p){p.pos=0;p.place=0;p.gone=0});push();return;
+  }
+  if(d.c==='again'&&m.peer===me&&st.phase==='end'){
+    st.phase='lobby';st.ev=null;st.players=st.players.filter(function(p){return !p.gone});
+    st.players.forEach(function(p){p.pos=0;p.place=0});push();return;
+  }
+  if(d.c==='roll'&&i>=0&&st.phase==='play'&&st.turn===i&&Date.now()>=st.lock)doRoll(i);
+}
+function advance(){
+  for(var k=1;k<=st.players.length;k++){var j=(st.turn+k)%st.players.length,p=st.players[j];if(!p.place&&!p.gone){st.turn=j;return;}}
+}
+function checkEnd(){
+  var act=st.players.filter(function(p){return !p.place&&!p.gone});
+  if(act.length>1)return;
+  var cnt=st.players.filter(function(p){return p.place}).length;
+  st.players.filter(function(p){return !p.place}).sort(function(a,b){return (a.gone?-1:a.pos)<(b.gone?-1:b.pos)?1:-1}).forEach(function(p){p.place=++cnt;});
+  st.phase='end';
+}
+function doRoll(i){
+  var p=st.players[i],n=1+Math.floor(Math.random()*6),pos=p.pos,d=1,path=[];
+  for(var k=0;k<n;k++){pos+=d;if(pos===100&&k<n-1)d=-1;path.push(pos);}
+  var to=pos,tag='';
+  if(LAD[pos]){to=LAD[pos];tag='ladder';}else if(SNK[pos]){to=SNK[pos];tag='snake';}
+  p.pos=to;
+  var fin=to===100,extra=false;
+  if(fin){p.place=st.players.filter(function(q){return q.place}).length+1;tag='finish';}
+  else if(BON[to]){extra=true;tag=tag||'bonus';}
+  else if(n===6){extra=true;tag=tag||'six';}
+  st.ev={seq:++seqN,pi:i,n:n,path:path,to:to,tag:tag};st.seq=seqN;
+  st.lock=Date.now()+900+n*220+(to!==pos?800:250)+250;
+  if(!extra||fin)advance();
+  checkEnd();lastSeq=st.seq;playEv(st.ev);push();
+}
+
+/* ---------- клиент ---------- */
+function onState(m){
+  if(host)return;
+  if(hostPeer&&m.peer!==hostPeer)return;
+  var s=m.data;if(!s||s.code!==code||!s.players)return;
+  if(!hostPeer)hostPeer=m.peer;
+  lastSt=Date.now();
+  var first=!st;st=s;
+  if(first||!s.ev){lastSeq=s.seq;sync();}
+  else if(s.seq>lastSeq){lastSeq=s.seq;playEv(s.ev);}
+  render();
+}
+function sync(){if(!busy)shown=st.players.map(function(p){return p.pos});}
+var POS={};
+function buildBoard(){
+  var g=$('grid');g.innerHTML='';
+  for(var vr=0;vr<10;vr++)for(var c=0;c<10;c++){
+    var r=9-vr,n=r%2===0?r*10+c+1:r*10+10-c;POS[n]={c:c,vr:vr};
+    var d=h('div','cell'+((r+c)%2?' alt':'')+(LAD[n]?' lad':SNK[n]?' snk':BON[n]?' bon':''));
+    d.appendChild(h('i','',n));
+    var ic=LAD[n]?'🪜':SNK[n]?'🐍':BON[n]?'🎁':n===100?'🏆':n===1?'🚩':'';
+    if(ic)d.appendChild(h('span','ic',ic));
+    if(LAD[n]||SNK[n])d.appendChild(h('em','',(LAD[n]?'↑':'↓')+(LAD[n]||SNK[n])));
+    g.appendChild(d);
+  }
+}
+var OFF=[[0.1,0.1],[0.5,0.1],[0.1,0.5],[0.5,0.5]];
+function tokens(){
+  var b=$('board'),old=b.querySelectorAll('.tk');
+  var tks={};old.forEach(function(e){tks[e.dataset.id]=e});
+  st.players.forEach(function(p,i){
+    var e=tks[p.id];if(!e){e=h('div','tk');e.dataset.id=p.id;b.appendChild(e);}
+    var N=st.players.length,big=N<=4,sz=big?5:3.3,cols=big?2:(N<=9?3:4),col=i%cols,row=Math.floor(i/cols);
+    e.textContent=p.skin;e.style.borderColor=COL[i];
+    e.style.width=e.style.height=sz+'%';e.style.fontSize=big?'calc(var(--b)/26)':'calc(var(--b)/42)';e.style.borderWidth=big?'2px':'1.5px';
+    var q=POS[Math.max(1,shown[i]||1)],ox=big?.1+col*.4:col*(N<=9?.33:.22),oy=big?.1+row*.4:row*.33;
+    e.style.left=(q.c*10+ox*10)+'%';e.style.top=(q.vr*10+oy*10)+'%';
+    e.style.opacity=p.gone?.3:1;e.classList.toggle('cur',st.phase==='play'&&st.turn===i&&!busy);
+    delete tks[p.id];
+  });
+  Object.keys(tks).forEach(function(k){tks[k].remove()});
+}
+function playEv(ev){
+  busy=true;var d=$('dice');d.classList.add('roll');
+  var iv=setInterval(function(){d.textContent=face(1+Math.floor(Math.random()*6))},70);
+  setTimeout(function(){
+    clearInterval(iv);d.classList.remove('roll');d.textContent=face(ev.n);
+    var k=0;
+    (function step(){
+      if(k<ev.path.length){shown[ev.pi]=ev.path[k++];tokens();setTimeout(step,220);}
+      else{
+        var jump=ev.to!==ev.path[ev.path.length-1];
+        if(jump){shown[ev.pi]=ev.to;tokens();}
+        var T={ladder:'🪜 Лестница вверх!',snake:'🐍 Змея, вниз!',bonus:'🎁 Бонус: бросай ещё раз!',six:'🎲 Шестёрка: ещё бросок!',finish:'🏁 Финиш!'};
+        $('toast').textContent=(st.players[ev.pi]?st.players[ev.pi].name+': ':'')+(T[ev.tag]||'');
+        setTimeout(function(){busy=false;sync();render();},jump?800:250);
+      }
+    })();
+  },900);
+}
+function render(){
+  if(!st)return;
+  if(st.phase==='lobby'){show('lobby');renderLobby();return;}
+  show('game');
+  if(!$('grid').children.length)buildBoard();
+  var gp=$('gp');gp.innerHTML='';
+  st.players.forEach(function(p,i){
+    var r=h('div','pl'+(st.phase==='play'&&st.turn===i?' turn':''));r.style.borderLeftColor=COL[i];
+    r.appendChild(h('span','e',p.skin));
+    var n=h('span','n',p.name+(p.id===me?' (ты)':'')+(p.gone?' · вышел':''));r.appendChild(n);
+    r.appendChild(h('small','',p.place?'🏁 '+p.place+' место':'клетка '+(busy?shown[i]:p.pos)));
+    gp.appendChild(r);
+  });
+  tokens();
+  var my=idx(me),cur=st.players[st.turn],can=!busy&&st.phase==='play'&&my===st.turn;
+  var b=$('roll');b.disabled=!can;
+  b.textContent=st.phase!=='play'?'Игра окончена':can?'🎲 Бросить кубик':'Ходит: '+(cur?cur.name:'');
+  if(st.phase==='end'&&!busy)showResults();
+  else $('res').classList.add('hide');
+}
+function renderLobby(){
+  $('lcode').textContent=code;
+  var box=$('lplayers');box.innerHTML='';
+  for(var i=0;i<10;i++){
+    var p=st.players[i],r=h('div','pl');r.style.borderLeftColor=COL[i];
+    if(p){r.appendChild(h('span','e',p.skin));r.appendChild(h('span','n',p.name+(p.id===me?' (ты)':'')+(i===0?' · хост':'')));}
+    else{r.appendChild(h('span','e','⌛'));r.appendChild(h('span','n','Ждём игрока…'));}
+    box.appendChild(r);
+  }
+  var s=$('start');s.classList.toggle('hide',!host);s.disabled=st.players.length<2;
+  $('lhint').textContent=host?(st.players.length<2?'Нужно минимум 2 игрока.':'Все в сборе? Жми «Начать игру».'):'Ждём, пока хост начнёт игру…';
+}
+function showResults(){
+  var box=$('resc');box.innerHTML='';
+  box.appendChild(h('h1','','🏆 Итоги'));
+  var list=st.players.slice().sort(function(a,b){return a.place-b.place});
+  list.forEach(function(p,k){
+    var r=h('div','pl');r.appendChild(h('span','e',['🥇','🥈','🥉','4️⃣'][p.place-1]||p.place+'.'));
+    r.appendChild(h('span','n',p.skin+' '+p.name+(p.id===me?' (ты)':'')));
+    r.appendChild(h('small','','+'+REW[p.place-1]+' 🪙'));box.appendChild(r);
+  });
+  var mine=st.players[idx(me)];
+  if(mine&&paid!==code+st.gid){paid=code+st.gid;P.coins+=REW[mine.place-1]||0;saveP();}
+  box.appendChild(h('div','sub','Твои монеты: 🪙 '+P.coins));
+  if(host){var a=h('button','btn','🔁 Играть снова');a.onclick=function(){tx('cmd',{c:'again'})};box.appendChild(a);}
+  else box.appendChild(h('div','sub','Хост может начать новую игру.'));
+  var l=h('button','btn sec','Выйти в меню');l.onclick=leaveRoom;box.appendChild(l);
+  $('res').classList.remove('hide');
+}
+$('start').onclick=function(){tx('cmd',{c:'start'})};
+$('roll').onclick=function(){if(!busy)tx('cmd',{c:'roll'})};
+setInterval(function(){
+  var w=$('warn');if(!st||host||st.phase==='lobby'&&false){w.textContent='';return;}
+  w.textContent=(Date.now()-lastSt>9000)?'⚠️ Нет связи с хостом…':'';
+},2000);
+renderHome();
+</script>
+</body>
+</html>
